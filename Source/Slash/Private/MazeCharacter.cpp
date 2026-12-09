@@ -3,6 +3,8 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 
 
 // Sets default values
@@ -128,4 +130,56 @@ float AMazeCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageE
     }
 
     return DamageAmount;
+}
+
+void AMazeCharacter::ActivateStunParticleSystem()
+{
+    if (_stunSystem)
+    {
+        USceneComponent* AttackComp = GetRootComponent();
+
+        UNiagaraComponent* NiagaraComp =
+            UNiagaraFunctionLibrary::SpawnSystemAttached(
+                _stunSystem,
+                AttackComp,
+                NAME_None,
+                FVector(0.0f),
+                FRotator(0.0f),
+                EAttachLocation::KeepRelativeOffset,
+                true
+            );
+
+        if (NiagaraComp)
+        {
+            NiagaraComp->Activate();
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning,
+            TEXT("Player tried to activate stun system but it is not set."));
+    }
+}
+
+// Increases the player's health.
+void AMazeCharacter::Heal(float healAmount)
+{
+    // Print a message so we can check that Heal() was called.
+    UE_LOG(LogTemp, Warning, TEXT("HEAL WAS CALLED"));
+
+    // Add the healing amount to the player's current health.
+    _currentHealth += healAmount;
+
+    // Prevent the player's health from exceeding maximum health.
+    if (_currentHealth > maxHealth)
+    {
+        _currentHealth = maxHealth;
+    }
+}
+
+// Returns the player's current health.
+float AMazeCharacter::GetHealth() const
+{
+    // sends the current health value back to whoever called the function
+    return _currentHealth;
 }

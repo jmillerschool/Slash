@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 class UAnimMontage;
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 #include "MazeCharacter.generated.h"
 
 UCLASS()
@@ -50,4 +52,17 @@ public:
 
 	//
 	void HoldDeathPose();
+
+	// Increases the player's health by the amount provided.
+	void Heal(float healAmount);
+
+	// Returns the player's current health.
+	float GetHealth() const;
+
+private:
+	UPROPERTY(EditAnywhere)
+		UNiagaraSystem* _stunSystem;
+
+	UFUNCTION(BlueprintCallable)
+		void ActivateStunParticleSystem();
 };
