@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 class UAnimMontage;
+class UUserWidget;
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 #include "MazeCharacter.generated.h"
@@ -19,7 +20,7 @@ public:
 	AMazeCharacter();
 
 	// Maximum health the player can have
-	UPROPERTY(EditAnywhere, Category = "Health")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health")
 	float maxHealth = 100.0f;
 
 	// set the current health of the player and add montage for death animation
@@ -50,14 +51,42 @@ public:
 	// Handles what happens when health reaches zero
 	void Die();
 
-	//
+	// Called when the character takes damage and dies
 	void HoldDeathPose();
 
 	// Increases the player's health by the amount provided.
 	void Heal(float healAmount);
 
 	// Returns the player's current health.
+	UFUNCTION(BlueprintCallable, Category = "Health")
 	float GetHealth() const;
+
+	// function to apply a speed boost to the player character
+	void SpeedBoost(float speedMultiplier);
+
+	// var for the players normal waking speed, used to reset the speed after a boost
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float normalWalkSpeed = 600.0f;
+
+	// var for the maximum allowed speed boost multiplier, used to limit the speed boost effect
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
+	float maxSpeedMultiplier = 2.0f;
+
+	// set a timer handle to manage the duration of the speed boost effect
+	FTimerHandle SpeedBoostTimerHandle;
+
+	// set a timer handle to manage the countdown for the speed boost effect
+	FTimerHandle SpeedCountdownTimerHandle;
+
+	// function that the timer will call to reset the player's speed back to normal after the speed boost duration ends
+	void ResetSpeed();
+
+	// Function to log the remaining time for the speed boost countdown
+	void LogSpeedTimeRemaining();
+
+	// Widget displayed when the player dies.
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UUserWidget> GameOverWidgetClass;
 
 private:
 	UPROPERTY(EditAnywhere)
